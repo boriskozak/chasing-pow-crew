@@ -10,3 +10,12 @@ const S = { boom: (k = 1) => { const d = (1 - k) * .35; tone(120, .5 * k, .6, 's
 let eng, fire; export function hum(v) { if (!A || (!eng && !v)) return; if (!eng) { const o = A.createOscillator(), b = A.createBiquadFilter(); eng = { o, g: A.createGain() }; o.type = 'sawtooth'; b.type = 'lowpass'; b.frequency.value = 170; eng.g.gain.value = 0; o.connect(b); b.connect(eng.g); eng.g.connect(out); o.start(); } eng.o.frequency.setTargetAtTime(30 + v * 34, A.currentTime, .15); eng.g.gain.setTargetAtTime(v ? .13 : 0, A.currentTime, .12); }
 export function crackle(v) { clearInterval(fire); if (v) fire = setInterval(() => { if (A && A.state === 'running' && on && Math.random() < .5) puff(1500 + Math.random() * 3500, .02 + Math.random() * .05, .03 + Math.random() * .04, 1.5, 'bandpass', Math.random() * .2); }, 170); }
 export function play(k, v) { if (A && A.state === 'running' && on) try { S[k](v); } catch (e) { } }
+S.smack = () => { tone(330, .13, .09, 'triangle', 0, 430); tone(430, .13, .13, 'triangle', .08, 250); };
+// ---- while a microphone is open. An iPhone then plays sound another way, can stop it, and does not always start it again by itself
+export const ctx = () => A; let clock = -1, moved = 0, asked = 0, tried = 0, redone = 0, renewed = false;
+export function duck(k) { if (out) out.gain.setTargetAtTime(on ? .8 * k : 0, A.currentTime, .15); }
+export function session(mic) { try { const s = navigator.audioSession, t = mic ? 'play-and-record' : 'auto'; if (s && s.type !== t) s.type = t; } catch (e) { } }
+// looks whether the sound's clock still runs. true once after nudge() had to start over with a new one
+export function watch() { const t = performance.now(); if (renewed) { renewed = false; return true; } if (!A || document.hidden) { moved = t; return false; } if (A.currentTime !== clock) { clock = A.currentTime; moved = t; asked = 0; } else if (t - moved > 1200 && t - tried > 1500) { tried = t; wake(); } return false; }
+// on a tap: ask for the sound again, and if its clock still stands still start over
+export function nudge() { const t = performance.now(); if (!A || t - moved < 1200) return; if (asked && t - asked > 700 && redone < 4) { const old = A; A = out = eng = null; clock = -1; asked = 0; moved = t; redone++; try { old.close(); } catch (e) { } wake(); renewed = true; return; } wake(); if (!asked) asked = t; }
