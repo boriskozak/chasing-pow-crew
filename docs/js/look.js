@@ -9,7 +9,7 @@ export const FIELDS = [
   pick('hair', 'face', 'Hair', 'None', 'Buzzed', 'Side part', 'Swept up', 'Messy', 'Curly', 'Long'),
   color('hairc', 'face', 'Hair color', ['Black', '#17130f'], ['Dark brown', '#33241a'], ['Brown', '#5b3f29'], ['Red', '#8a4526'], ['Blond', '#b8935a'], ['Gray', '#8b8884'], ['White', '#d9d6d0']),
   pick('beard', 'face', 'Beard', 'None', 'Stubble', 'Goatee', 'Short', 'Full', 'Mustache'),
-  color('beardc', 'face', 'Beard color', ['Black', '#1b1511'], ['Dark brown', '#3a281c'], ['Brown', '#5f4029'], ['Reddish', '#7d4f38'], ['Blond', '#b08c5a'], ['Gray', '#8f8c88'], ['White', '#dcd9d3']),
+  color('beardc', 'face', 'Beard color', ['Black', '#1b1511'], ['Dark brown', '#3a281c'], ['Brown', '#5f4029'], ['Reddish', '#75503b'], ['Blond', '#b08c5a'], ['Gray', '#8f8c88'], ['White', '#dcd9d3']),
   pick('gray', 'face', 'Gray in the beard', 'None', 'Some at the chin', 'Half', 'Most of it'),
   pick('build', 'face', 'Build', 'Thin', 'Average', 'Strong', 'Big'),
   pick('top', 'house', 'Shirt', 'T-shirt', 'Button down', 'Flannel', 'Sweater', 'Hoodie', 'Vest over shirt', 'Polo'),
