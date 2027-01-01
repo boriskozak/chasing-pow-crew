@@ -26,7 +26,7 @@ export function solid(U, inst, tint) { return new T.ShaderMaterial({ uniforms: {
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`, fragmentShader: `${LIGHT} uniform float uWin, uDepth; varying vec3 vP, vN, vC, vK, vL; ${tint ? 'varying float vS;' : ''} void main() { vec3 V = normalize(uCam - vP), N = normalize(vN); if (dot(N, V) < 0.) N = -N; vec3 al = vC, glow = vec3(0.); float gloss = 0.;
   if (vK.x > .5 && vK.x < 1.5) { vec2 q = vec2(vK.y / 3.1, vK.z / 3.); vec2 f = fract(q), i = floor(q); float aa = fwidth(q.x) + fwidth(q.y); float w = smoothstep(.2 - aa, .2 + aa, f.x) * smoothstep(.8 + aa, .8 - aa, f.x) * smoothstep(.28 - aa, .28 + aa, f.y) * smoothstep(.78 + aa, .78 - aa, f.y); w *= 1. - smoothstep(.5, 1.4, aa); float r = fract(sin(dot(i, vec2(12.99, 78.2)) + vC.r * 90.) * 43758.5); al = mix(al * (.9 + .1 * step(.5, fract(vK.z * 2.2))), vec3(.05, .07, .10), w); glow = vec3(1.7, .95, .38) * w * step(.35, r) * uWin * (.5 + r); gloss = w; }
   if (vK.x > 1.5 && vK.x < 2.5) al = mix(al, vec3(.9, .925, .955), smoothstep(.02, .14, uDepth) * smoothstep(.35, .6, N.y));
-  if (vK.x > 2.5 && vK.x < 3.5) glow = vC * 3. * uLamp; if (vK.x > 3.5) gloss = .5;
+  if (vK.x > 2.5 && vK.x < 3.5) glow = vC * 3. * uLamp; if (vK.x > 3.5 && vK.x < 4.5) gloss = .5;
 #ifdef TINT
   al = mix(al, vec3(.34, .34, .33), smoothstep(.85, .25, vL.y) * .45); gloss = max(gloss, .35); float sn = vS * smoothstep(.02, .14, uDepth) * smoothstep(.5, .85, N.y); al = mix(al, vec3(.9, .925, .955), sn); gloss *= 1. - sn;
 #endif

@@ -21,7 +21,9 @@ export function paint(box, M, D, trees, trees2, big, lampSpots) {
 export function paintMid(f, D, trees) { const n = 1024, k = n / (f.x1 - f.x0), [c, g] = canvas(n, Math.round(n * (f.z1 - f.z0) / (f.x1 - f.x0))); g.fillStyle = '#000'; g.fillRect(0, 0, n, c.height); g.setTransform(k, 0, 0, k, -f.x0 * k, -f.z0 * k); g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.drawImage(greenOf(trees), trees.x0, trees.z0, trees.nx * trees.step, trees.nz * trees.step); g.fillStyle = '#f00'; for (const l of D.lakes) { g.beginPath(); for (const q of l.p) g.lineTo(q[0], q[1]); g.fill(); } g.strokeStyle = '#00f'; g.lineWidth = 14; for (const r of D.roads) { g.beginPath(); for (const q of r) g.lineTo(q[0], q[1]); g.stroke(); } return texOf(c); }
 const VS = /* glsl */`varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const FS = /* glsl */`${LIGHT}${HASH}
-varying vec3 vP; uniform sampler2D tN, tMap, tExt, tLines; uniform vec4 uBox; uniform float uDepth, uLines, uWest, uTreeline, uSnowline, uThin, uSteep, uPhoto; uniform sampler2D tPhoto;
+varying vec3 vP; uniform sampler2D tN, tMap, tExt, tLines; uniform vec4 uBox; uniform float uDepth, uLines, uWest, uTreeline, uSnowline, uThin, uSteep, uPhoto; uniform sampler2D tPhoto, tTrack; uniform float uGrain, uDrift; uniform vec4 uTrack;
+const mat2 R1 = mat2(.8, .6, -.6, .8), R2 = mat2(.28, .96, -.96, .28);
+float dig(vec2 u) { vec2 t = texture2D(tTrack, u).rg; return t.g * .13 - t.r * .15; }
 void main() {
   vec2 uv = (vP.xz - uBox.xy) * uBox.zw; float L = distance(vP, uCam); vec2 s = texture2D(tN, uv).rg; vec4 n1 = texture2D(tNoise, vP.xz / 410.), n2 = texture2D(tNoise, vP.zx / 57. + .31), n3 = texture2D(tNoise, vP.xz / 7.3 + .7);
   float run = 0., wood = 0., road = 0., lake = 0., rocky = 0.; float slope = length(s);
@@ -33,11 +35,18 @@ void main() {
   float band = n1.r * .6 + texture2D(tNoise, vP.xz / 2900.).r * .7; wood = smoothstep(.42, .62, band + .12 * uWest * s.y - uWest * .1) * smoothstep(uTreeline + 60., uTreeline - 140., vP.y + n1.g * 160.);
 #endif
   rocky = uWest * smoothstep(.72, 1.05, slope + (n2.r - .5) * .5) * (1. - run);
-  // the shape of the snow: wind lumps, then finer grain close by
-  float f1 = 1. - smoothstep(500., 2600., L), f2 = 1. - smoothstep(60., 420., L), f3 = 1. - smoothstep(8., 60., L); vec2 bump = (n1.ba - .5) * .16 * f1 + (n2.ba - .5) * mix(.34, .1, run) * f2 + (n3.ba - .5) * mix(.3, .12, run) * f3; bump *= 1. - lake * .85;
+  // the shape of the snow: wind lumps, then grain, finer and finer the closer you look. Each size is turned a different way so nothing repeats
+  float f1 = 1. - smoothstep(500., 2600., L), f2 = 1. - smoothstep(60., 420., L), f3 = 1. - smoothstep(12., 70., L), f4 = 1. - smoothstep(5., 26., L); vec2 b1 = (n1.ba - .5) * .15 * f1 + (n2.ba - .5) * mix(.34, .11, run) * f2, bump = b1 + (n3.ba - .5) * mix(.3, .07, run) * f3; float crumb = 1., deep = 0., press = 0.;
+#if TIER == 0
+  if (L < 30.) { vec4 n4 = texture2D(tNoise, R1 * vP.xz / 1.9), n5 = texture2D(tNoise, R2 * vP.xz / .53); bump += ((n4.ba - .5) * R1 * mix(.34, .13, run) + (n5.ba - .5) * R2 * mix(.3, .17, run)) * f4; crumb = mix(1., .35 + 1.3 * n5.r, f4); }
+#endif
+  bump *= 1. - lake * .85;
   float cord = 0.;
 #if TIER == 0
-  if (run > .05 && L < 460.) { float a = .5 * atan(e.g - .5, e.r - .5); a = floor(a / .2618 + .5) * .2618; vec2 d = vec2(cos(a), sin(a)), q = vec2(-d.y, d.x); float x = dot(vP.xz, q), y = dot(vP.xz, d); float w1 = fwidth(x); float c1 = sin(x * 20.9) * (1. - smoothstep(.05, .14, w1)); float seam = smoothstep(.1, .0, abs(fract(x / 5.6) - .5) - .02 - w1 * .1) * (1. - smoothstep(.6, 2.5, w1)); float cut = texture2D(tNoise, vec2(x / 9.5, y / 190.)).r + texture2D(tNoise, vec2(x / 23. + y / 160., y / 260.)).r * .8; float worn = smoothstep(.95, 1.45, cut) * f2; bump += q * (c1 * .17 * (1. - worn) + (seam - .1) * .12 + (cut - .9) * .22 * f2) * run; cord = (seam * .05 + worn * .05) * run; }
+  float td = max(abs(vP.x - uTrack.x), abs(vP.z - uTrack.y)), tf = (1. - smoothstep(36., 47., td)) * uTrack.w; vec2 tg = vec2(0.);
+  if (tf > 0.) { vec2 u = vP.xz * uTrack.z; float e = 1. / 2048.; vec2 t = texture2D(tTrack, u).rg; deep = t.r * tf; press = smoothstep(.06, .3, t.r + t.g * .8) * tf; if (t.r + t.g > .004 || L < 30.) tg = vec2(dig(u + vec2(e, 0.)) - dig(u - vec2(e, 0.)), dig(u + vec2(0., e)) - dig(u - vec2(0., e))) * ${(2048 / 112 / 2).toFixed(3)} * tf; tg *= .8 + .35 * crumb; }
+  if (run > .05 && L < 460.) { float a = .5 * atan(e.g - .5, e.r - .5); a = floor(a / .2618 + .5) * .2618; vec2 d = vec2(cos(a), sin(a)), q = vec2(-d.y, d.x); float x = dot(vP.xz, q), y = dot(vP.xz, d); float w1 = fwidth(x), ph = x * 31.4; float c1 = (sin(ph) + .4 * sin(ph * 2. + .6)) * (1. - smoothstep(.035, .1, w1)) * (.8 + .4 * n3.g); float seam = smoothstep(.1, .0, abs(fract(x / 5.6) - .5) - .02 - w1 * .1) * (1. - smoothstep(.6, 2.5, w1)); float cut = texture2D(tNoise, vec2(x / 9.5, y / 190.)).r + texture2D(tNoise, vec2(x / 23. + y / 160., y / 260.)).r * .8; float worn = smoothstep(1.05, 1.5, cut) * f2; bump += q * (c1 * .2 * (1. - .75 * worn) * (1. - press) + (seam - .1) * .1 + (cut - .9) * .07 * f2) * run; cord = (seam * .05 + worn * .03) * run; }
+  bump = bump * (1. - .5 * press) - tg;
 #endif
   vec3 N = normalize(vec3(s.x + bump.x, 1., s.y + bump.y));
   // how much of the ground the snow hides. Runs are always white: the hills make snow
@@ -50,10 +59,10 @@ void main() {
   vec2 up = (vP.xz + uSun.xz / max(uSun.y, .2) * 5. - uBox.xy) * uBox.zw; far = 1. - .72 * smoothstep(.15, .6, texture2D(tMap, up).g);
   float sh = treeShade(vP, far); float ao = 1. - .38 * smoothstep(.2, .7, wood);
   // on a huge mountain only some of the trees are drawn one by one; the rest is speckle on the ground
-  float sp0 = texture2D(tNoise, vP.xz / 73.).r * .4 + texture2D(tNoise, vP.zx / 19.).r * .3 + texture2D(tNoise, (vP.xz * mat2(.8, .6, -.6, .8)) / 211.).g * .3; al = mix(al, mix(vec3(.15, .125, .115), vec3(.06, .085, .068), uWest) * (.6 + .9 * sp0), smoothstep(.3, .6, wood) * uThin * smoothstep(150., 700., L) * smoothstep(.25, .55, sp0));
+  vec2 wq = vP.xz + (n2.ba - .5) * 30.; float sp0 = texture2D(tNoise, R2 * wq / 73.).r * .4 + texture2D(tNoise, wq.yx / 19.).r * .3 + texture2D(tNoise, R1 * wq / 211.).g * .3; al = mix(al, mix(vec3(.15, .125, .115), vec3(.06, .085, .068), uWest) * (.6 + .9 * sp0), smoothstep(.3, .6, wood) * uThin * smoothstep(150., 700., L) * smoothstep(.25, .55, sp0));
 #else
   // woods too far away to draw tree by tree: dark speckle over the snow
-  float sp = texture2D(tNoise, vP.xz / 95.).r * .6 + texture2D(tNoise, vP.zx / 31.).r * .4; float tr = smoothstep(.2, .55, wood) * mix(.93, .75, uWest); vec3 tc = mix(vec3(.155, .125, .115), vec3(.055, .078, .062), uWest * .9 + (1. - uWest) * smoothstep(.62, .7, n1.g)); tc = mix(tc, vec3(.5, .53, .58), cover * (.14 + .2 * smoothstep(.45, .8, sp))); al = mix(al, tc * (.7 + .6 * sp), tr); N = normalize(N + vec3(sp - .5, 0., n2.b - .5) * tr * .9); float sh = 1., ao = 1.;
+  vec2 wq = vP.xz + (n2.ba - .5) * 26. + (n1.ba - .5) * 190.; float near = 1. - smoothstep(900., 5200., L); float sp = texture2D(tNoise, R1 * wq / 263.).r * .34 + texture2D(tNoise, R2 * wq / 97.).g * .33 * (.35 + .65 * near) + texture2D(tNoise, wq.yx / 41.).r * .33 * near; sp = mix(.5, sp / (.34 + .33 * (.35 + .65 * near) + .33 * near), .5 + .5 * near); float tr = smoothstep(.2, .55, wood) * mix(.93, .75, uWest); vec3 tc = mix(vec3(.155, .125, .115), vec3(.055, .078, .062), uWest * .9 + (1. - uWest) * smoothstep(.62, .7, n1.g)); tc = mix(tc, vec3(.5, .53, .58), cover * (.14 + .2 * smoothstep(.45, .8, sp))); al = mix(al, tc * (.7 + .6 * sp), tr); N = normalize(N + vec3(sp - .5, 0., n2.b - .5) * tr * .9); float sh = 1., ao = 1.;
 #endif
   // a real picture from above in place of the paint. Its own light was taken out when it was made, so today's sun falls on it
   if (uPhoto > .003) { vec3 ph = texture2D(tPhoto, uv).rgb; ph *= ph * 1.04; ph *= 1. + ((n2.r - .5) * .3 * f2 + (n3.r - .5) * .35 * f3) * (1. - .7 * run); al = mix(al, ph, uPhoto); ao = mix(ao, 1., uPhoto * .8); lake *= 1. - uPhoto * .8;
@@ -61,11 +70,22 @@ void main() {
     sh = mix(sh, 1., uPhoto * smoothstep(1500., 3400., L)); // the woods are in the picture out there, so no drawn shade under them
 #endif
   }
-  float ndl = dot(N, uSun), lit = clamp(ndl, 0., 1.) * sh * ridge(vP) * sunThrough(vP); vec3 V = (uCam - vP) / L; 
-  vec3 amb = mix(uGnd, uSky, N.y * .5 + .5) * ao; vec3 c = al * (uSunC * lit + amb);
-  c += cover * uSunC * lit * pow(1. - max(dot(N, V), 0.), 3.) * pow(max(dot(-V, uSun), 0.), 3.) * .35; // light coming through the crust
-  float gl = pow(max(dot(reflect(-V, N), uSun), 0.), 60.); c += uSunC * lit * gl * (lake * .9 + run * .12);
-  if (L < 90.) { vec2 g = floor(vP.xz * 9.); float r = h12(g); float k = step(.988, r) * pow(max(0., sin(r * 900. + dot(V, vec3(40., 23., 31.)) * 6. + uT * .7)), 24.) * (1. - L / 90.); c += k * cover * lit * uSunC * 1.7; }
+  float ndl = dot(N, uSun), open = sh * ridge(vP) * sunThrough(vP); vec3 V = (uCam - vP) / L;
+#if TIER == 0
+  if (L < 60.) open *= riderShade(vP, .004); ao *= 1. - deep * .42; // the bottom of a cut is darker
+#endif
+  float soft = .22 * cover, lit = clamp(ndl, 0., 1.) * open; vec3 wrap = vec3(clamp((ndl + soft) / (1. + soft), 0., 1.)) * open; wrap = mix(vec3(lit), pow(wrap, vec3(1., 1.12, 1.3)), cover * .65); // light goes a little way into snow and comes out warmer
+  vec3 amb = mix(uGnd, uSky, N.y * .5 + .5) * ao; vec3 c = al * (uSunC * wrap + amb);
+  float toSun = max(dot(-V, uSun), 0.); c += cover * uSunC * open * pow(1. - max(dot(N, V), 0.), 3.) * toSun * toSun * toSun * .3; // light coming through the crust
+  vec3 Hv = normalize(V + uSun); float gl = pow(max(dot(N, Hv), 0.), 90.); c += uSunC * open * gl * (lake * .9 + cover * (.05 + .16 * run)) * step(0., ndl);
+  c += deep * uSky * vec3(.1, .2, .34) * cover; // blue down in the cut
+#if TIER == 0
+  if (L < 120.) { // each flake is a tiny mirror with its own tilt: it flashes only when it throws the sun at you
+    float px = L * uGrain, lv = log2(max(px * 2.4, .014)), fl = fract(lv); float gs = 0.; for (int i = 0; i < 2; i++) { float cs = exp2(floor(lv) + float(i)); vec2 g = (i == 0 ? vP.xz : R1 * vP.xz) / cs, id = floor(g), f = g - id - .5; float r0 = h12(id + 3.7), r1 = h12(id * 1.31 + 91.), r2 = h12(id.yx * 1.17 + 47.); f -= (vec2(r1, r2) - .5) * .4; vec3 fn = normalize(vec3(N.x + (r0 - .5) * 1.7, N.y, N.z + (r1 - .5) * 1.7)); gs += pow(max(dot(fn, Hv), 0.), 700.) * smoothstep(.34, .08, length(f)) * (i == 0 ? 1. - fl : fl) * (.4 + 1.6 * r2 * r2); }
+    c += uSunC * gs * open * cover * (1. - smoothstep(70., 120., L)) * 2.6; }
+  // loose snow running low over the ground with the wind
+  if (uDrift > .01) { vec2 w = R2 * vP.xz; float st = texture2D(tNoise, vec2(w.x / 41. - uT * .16, w.y / 5.3 + n2.r * .25)).r * texture2D(tNoise, vec2(w.x / 97. - uT * .1, w.y / 29.)).g; c = mix(c, uSky * .9 + uSunC * open * (.3 + .55 * toSun * toSun), smoothstep(.3, .75, st) * uDrift * smoothstep(3., 22., L) * (1. - smoothstep(200., 500., L)) * cover); }
+#endif
   c += al * lamps(vP);
 #if TIER == 0
   vec4 ln = texture2D(tLines, uv); vec3 lc = pow(ln.rgb / max(ln.a, .02), vec3(1.7)); c = mix(c, lc * (dot(c, vec3(.3, .5, .2)) * 1.0 + .13), ln.a * .95 * uLines);
