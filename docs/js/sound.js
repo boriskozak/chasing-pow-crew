@@ -13,9 +13,9 @@ export function crackle(v) { clearInterval(fire); if (v) fire = setInterval(() =
 export function play(k, v) { if (A && A.state === 'running' && on) try { S[k](v); } catch (e) { } }
 S.smack = () => { tone(330, .13, .09, 'triangle', 0, 430); tone(430, .13, .13, 'triangle', .08, 250); };
 // ---- while a microphone is open. An iPhone then plays sound another way, can stop it, and does not always start it again by itself
-export const ctx = () => A; let clock = -1, moved = 0, asked = 0, tried = 0, redone = 0, renewed = false;
+export const ctx = () => A, bus = () => out, hiss = () => noise; export let mic = false; let clock = -1, moved = 0, asked = 0, tried = 0, redone = 0, renewed = false;
 export function duck(k) { if (out) out.gain.setTargetAtTime(on ? .8 * k : 0, A.currentTime, .15); }
-export function session(mic) { try { const s = navigator.audioSession, t = mic ? 'play-and-record' : 'auto'; if (s && s.type !== t) s.type = t; } catch (e) { } }
+export function session(open) { mic = !!open; try { const s = navigator.audioSession, t = open ? 'play-and-record' : 'auto'; if (s && s.type !== t) s.type = t; } catch (e) { } }
 // looks whether the sound's clock still runs. true once after nudge() had to start over with a new one
 export function watch() { const t = performance.now(); if (renewed) { renewed = false; return true; } if (!A || document.hidden) { moved = t; return false; } if (A.currentTime !== clock) { clock = A.currentTime; moved = t; asked = 0; } else if (t - moved > 1200 && t - tried > 1500) { tried = t; wake(); } return false; }
 // on a tap: ask for the sound again, and if its clock still stands still start over

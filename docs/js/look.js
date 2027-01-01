@@ -29,7 +29,7 @@ const F = Object.fromEntries(FIELDS.map(f => [f.id, f])), at = (id, name) => Mat
 // where each of the four starts. a to d are the people ids the story uses
 export const START = {
   a: make({ face: 'One', hair: 'Swept up', hairc: 'Brown going gray', beard: 'Short', beardc: 'Reddish', gray: 'Half', build: 'Big', top: 'Button down', topc: 'Black', pants: 'Dark jeans', jacket: 'Black', ski: 'Charcoal' }),
-  b: make({ face: 'Two', eyes: 'Gray', hair: 'Swept up', hairc: 'Black', beard: 'Full', beardc: 'Black', gray: 'Some at the chin', build: 'Strong', top: 'Button down', topc: 'Gray', pants: 'Dark jeans', jacket: 'Cream', ski: 'Charcoal' }),
+  b: make({ face: 'Two', eyes: 'Gray', hair: 'Swept up', hairc: 'Black', beard: 'Short', beardc: 'Black', gray: 'Some at the chin', build: 'Strong', top: 'Button down', topc: 'Gray', pants: 'Dark jeans', jacket: 'Cream', ski: 'Charcoal' }),
   c: make({ face: 'Three', hair: 'Side part', hairc: 'Dark brown', beard: 'Goatee', beardc: 'Reddish', build: 'Average', top: 'Flannel', topc: 'Cream', hat: 'Trucker cap', hatc: 'Gray', jacket: 'Olive', zip: 'Orange', ski: 'Charcoal', helmet: 'Black', lens: 'Blue and purple', pack: 'Black, chest strap' }),
   d: make({ face: 'Four', eyes: 'Gray', hair: 'Curly', hairc: 'Dark brown', build: 'Thin', top: 'Loud sweater', topc: 'Purple', hat: 'Beanie', hatc: 'Black', pants: 'Dark jeans', jacket: 'Silver', ski: 'Navy', helmet: 'Navy' }),
 };
