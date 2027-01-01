@@ -2,7 +2,7 @@
 
 | What | Where | License |
 | --- | --- | --- |
-| People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets, by way of [Beast](https://github.com/boriskozak/the-beast) | `docs/ppl/` | CC0 |
+| People, clothes and hair from [MakeHuman](http://www.makehumancommunity.org) community assets, by way of [Beast](https://github.com/boriskozak/the-beast) | `docs/ppl/` (cut into parts and repainted; caps, beanie, glasses and teeth are drawn by code here) | CC0 |
 | [VRM Avatar Maker](https://github.com/ffunch/vrm-avatar-maker) by Flemming Funch, used to assemble the people | the same files | MIT, text below |
 | [three.js](https://threejs.org) | `docs/js/three.js` | MIT, text below |
 | Sofia Sans | `docs/fonts/` | SIL Open Font License, in `docs/fonts/OFL.txt` |
