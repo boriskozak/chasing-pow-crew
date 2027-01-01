@@ -4,6 +4,7 @@ import * as T from 'three';
 import { World, Field, rng } from './world.js';
 import { curve, unzip } from './field.js';
 import { Pile, hex, solid } from './built.js';
+export { riderGeo } from './people.js'; // the avatar screen shows the same rider
 const V = T.Vector3, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => ((a + PI * 3) % (PI * 2) + PI * 2) % (PI * 2) - PI, mix = (a, b, k) => a + (b - a) * k;
 // both follow the real runs from the top of the mountain to a lodge at the bottom. ids are OpenStreetMap's
 export const COURSES = { warm: { name: 'Warm Springs', ids: [59003176, 59003177, 59003178], wide: 23, a: '#ffc46a', b: '#ff7a59' }, river: { name: 'River Run', ids: [342092715, 342092691, 342092683], wide: 22, a: '#7fe3ff', b: '#c79bff' } };
