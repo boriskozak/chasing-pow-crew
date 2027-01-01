@@ -7,7 +7,7 @@ export const shared = () => ({ tV0: { value: null }, tV1: { value: null }, uVA: 
 const PAR = `
 varying vec3 vWP; uniform highp sampler3D tV0, tV1; uniform vec3 uVA, uVB, uEA, uEB, uEP; uniform float uVk, uAOk, uEk, uSpark; uniform sampler2D tAO; uniform vec4 uAO, uFeet[5], uCar; uniform samplerCube tEnv;
 vec3 gVol; float gAO;
-vec3 volLight(vec3 p, vec3 n) { vec3 q = (p + n * .16 - uVA) * uVB; vec4 a = texture(tV0, q), b = texture(tV1, q); vec3 d = (b.xyz * 255. - 128.) / 127. * 2.; vec3 c = a.rgb * a.rgb * uVk; gVol = c; return c * max(.06, 1. + dot(d, n)); }
+vec3 volLight(vec3 p, vec3 n) { vec3 q = (p + n * .16 - uVA) * uVB; vec4 a = texture(tV0, q), b = texture(tV1, q); vec3 d = (b.xyz * 255. - 128.) / 127. * 2.; vec3 o = abs(q - .5) - .5; vec3 c = a.rgb * a.rgb * uVk * smoothstep(.16, .05, max(o.x, max(o.y, o.z))); gVol = c; return c * max(.06, 1. + dot(d, n)); }
 float ground(vec3 p, vec3 n) { float up = smoothstep(.55, .9, n.y), k = 1.; if (p.y < .5) { float h = smoothstep(.3, .0, p.y); if (uAOk > 0. && p.y < .07) k -= texture2D(tAO, (p.xz - uAO.xy) * uAO.zw).r * uAOk * up; for (int i = 0; i < 5; i++) { vec2 e = p.xz - uFeet[i].xy; k *= 1. - uFeet[i].z * up * h * exp(-dot(e, e) * 11.); }
   if (uCar.z > 0.) { vec2 e = p.xz - uCar.xy; e = abs(vec2(e.x * uCar.w, e.y)) - vec2(.78, 2.7); float s = length(max(e, 0.)) + min(max(e.x, e.y), 0.); k *= 1. - uCar.z * up * smoothstep(.55, -.45, s); } } return k; }`;
 // packed snow on a road along z: old wheel marks, fresh ones behind the truck, crumbs at the edge. x: depth, y: how pressed, z: road

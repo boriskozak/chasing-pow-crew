@@ -10,7 +10,7 @@ void main() { vec3 e = normalize(d); float up = max(e.y, 0.), az = atan(e.x, -e.
   float cl = 0.; if (e.y > .02) { vec2 a = e.xz / (e.y + .12); cl = smoothstep(.42, .78, fb(a * vec2(1.1, 1.9) + vec2(uTime * .004, 3.))) * smoothstep(.02, .2, e.y) * q.y; }
   if (e.y > .01) { vec2 a = e.xz / (1. + e.y) * 150., i = floor(a); float r = h1(i), s = h1(i + 17.); vec2 w = fract(a) - .5 - (vec2(h1(i + 3.), h1(i + 9.)) - .5) * .6; s = s * s * s; c += step(.9, r) * smoothstep(.10 + .12 * s, .0, length(w)) * (.16 + 1.5 * s) * (.8 + .2 * sin(uTime * (1. + 3. * s) + r * 90.)) * mix(vec3(.75, .85, 1.1), vec3(1.1, .95, .8), h1(i + 5.)) * smoothstep(.02, .3, e.y) * (1. - cl * .9) * q.x; }
   c = mix(c, hor * 1.5 + warm * .25, cl * .55);
-  if (k > 0.) { vec2 a = vec2((az - p.x) * p.z + .5, (asin(e.y) - p.y) * p.w); if (a.x > 0. && a.x < 1. && a.y < 1.) { vec4 g = texture2D(t, vec2(a.x, max(a.y, .004))); g.a *= smoothstep(0., .16, a.x) * smoothstep(1., .84, a.x); float low = clamp(1. - a.y, 0., 1.); vec3 w = g.rgb * k * mix(vec3(1.), vec3(1.25, 1.1, .9), step(g.b, g.r)); c = mix(c, mix(w, hor + warm * .3 * side * low, clamp(q.w * (.35 + 1.3 * low * low), 0., 1.)), g.a); } }
+  if (k > 0.) { vec2 a = vec2((az - p.x) * p.z + .5, (asin(e.y) - p.y) * p.w); if (a.x > 0. && a.x < 1. && a.y < 1.) { vec4 g = texture2D(t, vec2(a.x, max(a.y, .004))); g.a *= smoothstep(0., .16, a.x) * smoothstep(1., .84, a.x); float low = clamp(1. - a.y, 0., 1.); vec3 w = g.rgb * k * mix(vec3(1.), vec3(1.25, 1.1, .9), step(g.b, g.r)); c = mix(c, mix(w, hor + warm * .3 * side * low, clamp(q.w * (.35 + 1.3 * low * low) + smoothstep(.07, .0, a.y), 0., 1.)), g.a); } }
   gl_FragColor = vec4(c, 1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
