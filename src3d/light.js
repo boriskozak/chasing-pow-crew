@@ -15,7 +15,11 @@ const HIT = `
 { vec3 wn = inverseTransformDirection( geometryNormal, viewMatrix ); gAO = ground( vWP, inverseTransformDirection( normalize( vNormal ), viewMatrix ) ); reflectedLight.directDiffuse *= mix( .45, 1., gAO ); reflectedLight.directSpecular *= gAO; gVol = vec3( 1. ); if (uVk > 0.) irradiance += volLight( vWP, wn ); irradiance *= gAO; }
 #endif
 #if defined( RE_IndirectSpecular )
-if (uEk > 0.) { vec3 r = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ); vec3 a = (uEA - vWP) / r, b = (uEB - vWP) / r, m = max( a, b ); float t = min( m.x, min( m.y, m.z ) ); vec3 q = vWP + r * max( t, 0. ) - uEP; float R = material.roughness; radiance += textureLod( tEnv, vec3( q.x, q.yz ), R * 6.2 ).rgb * uEk * gAO * (1. - .75 * R * R); }
+if (uEk > 0.) { vec3 r = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ); vec3 a = (uEA - vWP) / r, b = (uEB - vWP) / r, m = max( a, b ); float t = min( m.x, min( m.y, m.z ) ); vec3 q = vWP + r * max( t, 0. ) - uEP; float R = material.roughness; radiance += textureLod( tEnv, vec3( q.x, q.yz ), R * 6.2 ).rgb * uEk * gAO * (1. - .75 * R * R);
+#ifdef USE_CLEARCOAT
+ clearcoatRadiance += textureLod( tEnv, vec3( q.x, q.yz ), .5 ).rgb * uEk * gAO;
+#endif
+}
 #endif`;
 export function dress(m, U) { // a material made by three, a guy's included
   if (!m.isMeshStandardMaterial || m.userData.lit) return; m.userData.lit = 1; const was = m.onBeforeCompile, key = m.customProgramCacheKey, sp = m.userData.spark ? 1 : 0, gl = m.userData.glass ? 1 : 0, lf = m.userData.leaf ? 1 : 0, ke = was === T.Material.prototype.onBeforeCompile ? '' : key.call(m); m.onBeforeCompile = (s, R) => { was.call(m, s, R); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\n#else\nvWP = (modelMatrix * vec4(transformed, 1.)).xyz;\n#endif'); let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PAR).replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + HIT);
