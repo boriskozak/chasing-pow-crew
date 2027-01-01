@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#120c2b">
+<meta name="apple-mobile-web-app-title" content="Chasing Pow">
+<title>Chasing Pow</title>
+<meta name="description" content="Happy New Year. Race you down the mountain.">
+<meta property="og:image" content="https://boriskozak.github.io/chasing-pow-crew/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Chasing Pow">
+<meta property="og:description" content="Happy New Year. Race you down the mountain.">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/sofia-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/crew.css">
+</head>
+<body class="t-tonight">
+<section id="tonight" class="tab">
+  <div id="hero"><div id="peak"></div><div id="glow"></div><canvas id="show"></canvas>
+    <div id="top"><p id="eye"></p><h1 id="clock" aria-live="off">&nbsp;</h1><p id="sub"></p></div>
+    <div id="low"><div class="crew" id="crew1"></div><p id="tap">Tap the sky.</p><button class="big" id="gorace">Race down Baldy</button></div>
+  </div>
+  <div id="intro"></div>
+</section>
+<section id="race" class="tab">
+  <div id="lobby"></div>
+  <div id="ride" hidden>
+    <div id="labels"></div>
+    <div id="hud"><div class="l"><b id="pos"></b><i id="time"></i></div><div class="r"><b id="mph">0</b><i>mph</i></div></div>
+    <div id="bar"></div><div id="say"></div><div id="feed"></div>
+    <div id="count"></div>
+    <div id="pads"><button id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div class="mid"><button id="ball" aria-label="Throw a snowball"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/></svg><em id="balls">0</em></button><button id="jump">Jump</button></div><button id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+    <div id="corner"><button id="out">Quit</button><button id="snd">Sound on</button></div>
+    <div id="done" hidden></div>
+  </div>
+</section>
+<section id="hill" class="tab"><div id="map"><div id="chips"></div><p id="cred"></p></div><div id="trip"></div></section>
+<section id="chat" class="tab"><div id="log"></div><div id="quick"></div><form id="send"><input id="msg" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button>Send</button></form></section>
+<nav id="nav"><button data-t="tonight">Tonight</button><button data-t="race">Race</button><button data-t="hill">Mountain</button><button data-t="chat">Chat<em id="un"></em></button></nav>
+<div id="toast" hidden></div><div id="who" hidden></div>
+<div id="stage"><canvas id="gl"></canvas><p id="load">Building the mountain</p></div>
+<noscript><p style="padding:30vh 2em">This page needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

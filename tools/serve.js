@@ -1,0 +1,3 @@
+// small static server for tests: serve(port) => http server on docs/
+const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../docs'), T = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+exports.serve = port => new Promise(r => { const s = http.createServer((q, a) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); a.end(d); }); }); s.listen(port, () => r(s)); });
