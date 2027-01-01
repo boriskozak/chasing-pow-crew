@@ -75,3 +75,5 @@ details { border-top: 1px solid var(--line); } summary { padding: 15px 0; font-w
 
 /* the way in to the avatar screen. the screen itself has its own file, loaded when it opens */
 .mk { min-height: 44px; padding: 6px 18px; border-radius: 22px; background: #150e33c9; border: 2px solid #ffffff3d; font-weight: 800; font-size: 19px; text-shadow: none; } .mk.hot { background: var(--lamp); border-color: var(--lamp); color: #2a1500; } #lobby .mk { display: block; margin: 12px auto 0; background: var(--up); border-color: var(--line); } .making { overflow: hidden; } .making #toast { z-index: 45; bottom: auto; top: calc(74px + env(safe-area-inset-top)); }
+
+#gos { width: 100%; max-width: 420px; } #gos .big { padding: 6px 8px; font-size: clamp(18px, 5.2vw, 22px); line-height: 1.1; min-height: 54px; } #gos:has(#gopong[hidden]) { grid-template-columns: 1fr; }
