@@ -78,7 +78,7 @@ details { border-top: 1px solid var(--line); } summary { padding: 15px 0; font-w
 
 #low #gostory { min-height: 68px; font-size: 30px; } #gos { margin: -6px 0 -10px; } @media (max-height: 600px) { #clock { font-size: min(24vw, 110px); } #low { gap: 9px; } #tap { display: none; } }
 
-.splash #nav, .splash #intro, .splash #low > :not(#tap) { visibility: hidden; } #tale .hush { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(138px + env(safe-area-inset-top)); min-height: 44px; padding: 0 16px; border-radius: 22px; background: #150e33c9; font-weight: 800; font-size: 18px; } #tale .hush[hidden] { display: none; }
+.splash #nav, .splash #intro, .splash #low > :not(#tap) { visibility: hidden; } #tale .hush { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(138px + env(safe-area-inset-top)); min-height: 44px; padding: 0 16px; border-radius: 22px; background: #150e33c9; font-weight: 800; font-size: 18px; } #tale .hush[hidden] { display: none; } #tale .crew { min-width: 0; overflow: hidden; } @media (max-width: 480px) { #tale .sm { padding: 0 11px; font-size: 16px; } #tale .rw { gap: 6px; } #tale .crew { font-size: 13px; gap: 5px; } #tale .crew span { gap: 3px; } }
 
 /* the button has its own strip at the top of a page while somebody else is here */
 .miced #race, .miced #chat { padding-top: calc(66px + env(safe-area-inset-top)); } .miced #cred { top: calc(66px + env(safe-area-inset-top)); }
